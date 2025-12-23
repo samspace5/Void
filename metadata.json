@@ -1,0 +1,5 @@
+{
+  "name": "Void - Minimal Video Downloader",
+  "description": "A high-performance, minimalist mobile-first application for downloading videos from YouTube, Instagram, TikTok, Threads, and Facebook with instant previews and automatic triggers.",
+  "requestFramePermissions": []
+}
