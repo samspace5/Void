@@ -7,9 +7,12 @@ The web app talks to a TypeScript API that uses `yt-dlp` for extraction and `ffm
 ## What it does
 
 1. Copy a video link from YouTube, TikTok, Instagram, X, Facebook, Reddit, or a public page.
-2. Open Void and tap **Paste**, or enter the link.
+2. Open Void and tap the centered Void circle. Desktop users can also paste with Ctrl+V or Cmd+V.
 3. Preview the real thumbnail, title, duration, source, and estimated size.
 4. Save a **Compact** MP4 (default) or **HD** original-quality MP4.
+5. Tap the circle again to grab another video.
+
+If a browser blocks clipboard access, Void shows a small paste sheet instead of a permanent URL field.
 
 Void only works with public media the server can fetch. It does not bypass logins, DRM, paywalls, or private posts.
 

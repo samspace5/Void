@@ -1,23 +1,27 @@
 interface VoidOrbProps {
-  onPaste: () => void;
+  onTap: () => void;
   disabled: boolean;
   busy: boolean;
+  compact?: boolean;
 }
 
-export function VoidOrb({ onPaste, disabled, busy }: VoidOrbProps) {
+export function VoidOrb({ onTap, disabled, busy, compact = false }: VoidOrbProps) {
+  const size = compact ? 'h-24 w-24' : 'h-44 w-44 sm:h-52 sm:w-52';
+
   return (
     <button
       type="button"
-      onClick={onPaste}
+      onClick={onTap}
       disabled={disabled}
-      aria-label="Paste link"
-      className="group relative flex h-36 w-36 items-center justify-center rounded-full border border-white bg-black text-white transition active:scale-95 active:bg-zinc-900 disabled:opacity-40 disabled:active:scale-100"
+      aria-label={busy ? 'Reading link' : 'Tap to paste'}
+      className={`void-orb group relative flex ${size} items-center justify-center rounded-full bg-black text-white transition duration-200 hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:active:scale-100 ${
+        busy ? 'void-orb-busy' : ''
+      }`}
     >
-      <span className="absolute inset-3 rounded-full border border-white/20" />
-      <span className="absolute inset-8 rounded-full bg-black shadow-[inset_0_0_24px_rgba(255,255,255,0.12)]" />
-      <span className="relative text-sm font-medium tracking-wide">
-        {busy ? 'Reading' : 'Paste'}
-      </span>
+      <span className="void-orb-ring absolute inset-0 rounded-full border border-white" />
+      <span className="absolute inset-[10%] rounded-full border border-white/25" />
+      <span className="absolute inset-[28%] rounded-full bg-black shadow-[inset_0_0_28px_rgba(255,255,255,0.14)]" />
+      <span className="absolute inset-[42%] rounded-full bg-black" />
     </button>
   );
 }
