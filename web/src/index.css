@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --void-bg: #000000;
+  --void-fg: #ffffff;
+  --void-muted: #a1a1aa;
+  --void-line: #27272a;
+  --void-card: #09090b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--void-bg);
+  color: var(--void-fg);
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-tap-highlight-color: transparent;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+@keyframes void-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.void-shimmer {
+  animation: void-shimmer 1.2s linear infinite;
+}
+
+@keyframes void-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.55;
+  }
+}
+
+@keyframes void-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.void-orb-busy .void-orb-ring {
+  animation: void-pulse 1.4s ease-in-out infinite;
+}
+
+.void-orb-busy::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  border-top-color: #ffffff;
+  animation: void-spin 1s linear infinite;
+}
