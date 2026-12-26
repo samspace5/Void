@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { VideoMetadata } from '../types';
-import { Play, Clock, Share2, Download, Loader2 } from 'lucide-react';
+import { Play, Clock, Globe2, Download, ExternalLink, Loader2 } from 'lucide-react';
 
 interface PreviewCardProps {
   metadata: VideoMetadata;
@@ -13,15 +13,17 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({ metadata, onSave, isSa
   return (
     <div className="w-full max-w-lg px-6 mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="relative group overflow-hidden rounded-3xl aspect-video bg-zinc-900 border border-zinc-800">
-        <img 
-          src={metadata.thumbnailUrl || `https://picsum.photos/seed/${metadata.id}/800/450`} 
-          alt={metadata.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80"
-        />
+        {metadata.thumbnailUrl && (
+          <img
+            src={metadata.thumbnailUrl}
+            alt=""
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6">
           <div className="flex items-center gap-2 mb-2">
             <span className="px-2 py-0.5 rounded-full bg-blue-500 text-[10px] font-bold uppercase tracking-widest text-white">
-              {metadata.platform}
+              {metadata.source}
             </span>
             {metadata.duration && (
               <span className="flex items-center gap-1 text-[10px] font-medium text-zinc-300">
@@ -30,7 +32,7 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({ metadata, onSave, isSa
             )}
           </div>
           <h2 className="text-lg font-semibold text-white line-clamp-2 leading-tight">
-            {metadata.title || "Processing download..."}
+            {metadata.title}
           </h2>
         </div>
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20">
@@ -55,13 +57,20 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({ metadata, onSave, isSa
           </>
         )}
       </button>
+
+      <a
+        href={metadata.downloadUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="w-full mt-3 py-3 text-zinc-400 hover:text-white text-sm flex items-center justify-center gap-2 transition-colors"
+      >
+        <ExternalLink size={16} />
+        Open media link
+      </a>
       
       <div className="mt-6 flex items-center justify-between px-2">
-        <div className="text-zinc-500 text-[10px] font-mono uppercase tracking-tighter">
-          ID: {metadata.id}
-        </div>
         <div className="text-zinc-400 text-[10px] flex items-center gap-1 uppercase tracking-widest font-bold">
-          <Share2 size={12} /> Ready for Storage
+          <Globe2 size={12} /> Public media URL found
         </div>
       </div>
     </div>

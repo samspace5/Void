@@ -1,20 +1,19 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Void
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/drive/1WWIJOJBSxkEL1l7BVGJl1Hjhic_5JO3N
+Void is a browser-based helper for direct video URLs and public web pages that expose video metadata to cross-origin browser requests.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+**Prerequisites:** Node.js
 
+1. Install dependencies with `npm install`.
+2. Start the development server with `npm run dev`.
+3. Open the URL printed by Vite (by default, port 3000).
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## What it supports
+
+- Direct `.mp4`, `.m4v`, `.webm`, `.mov`, and `.ogv` URLs.
+- Public HTML pages whose video sources or Open Graph, Twitter, or JSON-LD video metadata can be read by the browser.
+- File downloads and file sharing when the media host permits cross-origin access.
+
+The app does not use a server-side proxy, platform credentials, or an AI-generated URL. It sends a credential-free browser request. Many social sites block cross-origin reads, require sign-in, or expose playback through protected or segmented streams; those pages will not resolve here. Void does not bypass login, DRM, paywalls, or site access controls. A media URL may still open in the browser rather than download if its host does not allow cross-origin file access.

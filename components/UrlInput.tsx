@@ -11,9 +11,7 @@ export const UrlInput: React.FC<UrlInputProps> = ({ onUrlChange, disabled }) => 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const url = e.target.value.trim();
-    if (url) {
-      onUrlChange(url);
-    }
+    onUrlChange(url);
   };
 
   useEffect(() => {

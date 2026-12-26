@@ -4,8 +4,7 @@ import { AppState, VideoMetadata } from './types.ts';
 import { LoadingLine } from './components/LoadingLine.tsx';
 import { UrlInput } from './components/UrlInput.tsx';
 import { PreviewCard } from './components/PreviewCard.tsx';
-import { extractCanonicalInfo } from './services/urlParser.ts';
-import { fetchVideoMetadata } from './services/geminiService.ts';
+import { extractVideoMetadata } from './services/videoExtractor.ts';
 import { Smartphone, ShieldCheck, AlertCircle } from 'lucide-react';
 
 const VoidLogo: React.FC = () => (
@@ -34,103 +33,84 @@ const App: React.FC = () => {
     saving: false
   });
 
-  const downloadTriggeredRef = useRef<string | null>(null);
   const debounceRef = useRef<number | null>(null);
   const processingRef = useRef<boolean>(false);
 
-  const handleDownload = useCallback((url: string) => {
-    try {
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'void_video.mp4');
-      link.setAttribute('target', '_blank'); 
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (e) {
-      console.error("Download trigger failed:", e);
-    }
-  }, []);
-
   const saveToPhone = useCallback(async () => {
     if (!state.metadata?.downloadUrl) return;
-    
+
+    const metadata = state.metadata;
     setState(prev => ({ ...prev, saving: true, error: null }));
-    
+
     try {
-      if (navigator.share) {
-        await navigator.share({
-          title: state.metadata.title || 'Video Download',
-          text: `Download video from ${state.metadata.platform}`,
-          url: state.metadata.downloadUrl,
-        });
-        setState(prev => ({ ...prev, saving: false }));
-        return;
+      const response = await fetch(metadata.downloadUrl, {
+        mode: 'cors',
+        credentials: 'omit',
+      });
+      if (!response.ok) throw new Error(`The media URL returned HTTP ${response.status}.`);
+
+      const blob = await response.blob();
+      const urlExtension = new URL(metadata.downloadUrl).pathname.match(/\.([a-z0-9]{2,5})$/i)?.[1];
+      const mimeExtension: Record<string, string> = {
+        'video/mp4': 'mp4',
+        'video/webm': 'webm',
+        'video/ogg': 'ogv',
+        'video/quicktime': 'mov',
+      };
+      const extension = urlExtension || mimeExtension[blob.type] || 'video';
+      const safeTitle = metadata.title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').trim().slice(0, 100) || 'void-video';
+      const file = new File([blob], `${safeTitle}.${extension}`, { type: blob.type || 'application/octet-stream' });
+
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: metadata.title });
+          return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+        }
       }
 
-      const response = await fetch(state.metadata.downloadUrl, { mode: 'cors' });
-      if (!response.ok) throw new Error("CORS_BLOCKED");
-      
-      const blob = await response.blob();
       const blobUrl = URL.createObjectURL(blob);
-      
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `void_${state.metadata.id}.mp4`;
+      link.download = file.name;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
-      setState(prev => ({ ...prev, saving: false }));
-    } catch (err: any) {
-      console.warn("Save to phone primary method failed:", err);
-      window.open(state.metadata.downloadUrl, '_blank');
-      setState(prev => ({ 
-        ...prev, 
-        saving: false, 
-        error: "Direct link opened. If video plays, long-press it to 'Download Video'." 
+
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      const detail = error instanceof Error ? ` ${error.message}` : '';
+      setState(prev => ({
+        ...prev,
+        error: `The browser could not download this media.${detail} Use the open-media link below; the site may block cross-origin access.`,
       }));
+    } finally {
+      setState(prev => ({ ...prev, saving: false }));
     }
   }, [state.metadata]);
 
   const processUrl = async (url: string) => {
-    if (url === state.lastUrl || processingRef.current || url.length < 10) return;
-
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    if (!url) {
+      setState(prev => ({ ...prev, metadata: null, error: null, lastUrl: '' }));
+      return;
+    }
+    if (url === state.lastUrl || processingRef.current) return;
 
     debounceRef.current = window.setTimeout(async () => {
       processingRef.current = true;
       setState(prev => ({ ...prev, loading: true, error: null, lastUrl: url, metadata: null }));
 
-      const canonical = extractCanonicalInfo(url);
-      if (!canonical) {
-        setState(prev => ({ 
-          ...prev, 
-          loading: false, 
-          error: "Invalid or unsupported social media link." 
-        }));
-        processingRef.current = false;
-        return;
-      }
-
       try {
-        const metadata = await fetchVideoMetadata(url, canonical.id, canonical.platform);
-        
+        const metadata = await extractVideoMetadata(url);
         setState(prev => ({ ...prev, loading: false, metadata }));
-
-        if (downloadTriggeredRef.current !== metadata.id) {
-          handleDownload(metadata.downloadUrl);
-          downloadTriggeredRef.current = metadata.id;
-        }
-
-      } catch (err: any) {
-        console.error("App Processing Error:", err);
+      } catch (error) {
         setState(prev => ({ 
-          ...prev, 
-          loading: false, 
-          error: err.message || "Failed to extract video data. Please check the URL and try again." 
+          ...prev,
+          loading: false,
+          error: error instanceof Error ? error.message : 'Could not extract a public video URL.',
         }));
       } finally {
         processingRef.current = false;
@@ -176,7 +156,7 @@ const App: React.FC = () => {
                 <Smartphone size={18} className="group-hover:text-blue-500 transition-colors duration-500" />
               </div>
               <p className="text-[9px] uppercase tracking-[0.4em] font-black">
-                Neural Capture Active
+                Direct media & public pages · site access required
               </p>
             </div>
           </div>
