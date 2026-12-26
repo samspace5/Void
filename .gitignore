@@ -11,6 +11,17 @@ node_modules
 dist
 dist-ssr
 *.local
+coverage
+.turbo
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Temp media
+tmp
+.void-tmp
 
 # Editor directories and files
 .vscode/*
